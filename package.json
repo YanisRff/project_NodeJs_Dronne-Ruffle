@@ -1,0 +1,14 @@
+{
+  "name": "project-nodejs-dronne-ruffle",
+  "version": "1.0.0",
+  "description": "A minimal Node.js HTTP application",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}
