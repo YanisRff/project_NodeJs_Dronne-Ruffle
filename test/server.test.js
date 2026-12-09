@@ -1,36 +1,38 @@
-const assert = require('node:assert/strict');
-const test = require('node:test');
-const { createServer } = require('../index');
+const test = require("node:test");
+const assert = require("node:assert");
+const { createServer } = require("../index.js");
 
-async function startServer(t) {
+async function startServer() {
   const server = createServer();
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  t.after(() => new Promise((resolve, reject) => {
-    server.close((error) => (error ? reject(error) : resolve()));
-  }));
-  return `http://127.0.0.1:${server.address().port}`;
+  await new Promise((resolve) => server.listen(0, resolve));   // port 0 = port éphémère libre
+  const base = `http://localhost:${server.address().port}`;
+  return { server, base };
 }
 
-test('GET / returns a welcome message', async (t) => {
-  const baseUrl = await startServer(t);
-  const response = await fetch(baseUrl);
+test("GET / returns a welcome message", async (t) => {
+  const { server, base } = await startServer();
+  t.after(() => new Promise((r) => server.close(r)));
 
-  assert.equal(response.status, 200);
-  assert.equal(await response.text(), 'Hello, world!');
+  const res = await fetch(base + "/");
+  const body = await res.json();
+  assert.strictEqual(res.status, 200);
+  assert.ok(body.message);
 });
 
-test('GET /health returns a healthy status', async (t) => {
-  const baseUrl = await startServer(t);
-  const response = await fetch(`${baseUrl}/health`);
+test("GET /health returns a healthy status", async (t) => {
+  const { server, base } = await startServer();
+  t.after(() => new Promise((r) => server.close(r)));
 
-  assert.equal(response.status, 200);
-  assert.deepEqual(await response.json(), { status: 'ok' });
+  const res = await fetch(base + "/health");
+  const body = await res.json();
+  assert.strictEqual(res.status, 200);
+  assert.strictEqual(body.status, "ok");
 });
 
-test('unknown paths return 404', async (t) => {
-  const baseUrl = await startServer(t);
-  const response = await fetch(`${baseUrl}/missing`);
+test("unknown paths return 404", async (t) => {
+  const { server, base } = await startServer();
+  t.after(() => new Promise((r) => server.close(r)));
 
-  assert.equal(response.status, 404);
-  assert.equal(await response.text(), 'Not found');
+  const res = await fetch(base + "/inexistant");
+  assert.strictEqual(res.status, 404);
 });

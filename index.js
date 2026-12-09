@@ -1,29 +1,36 @@
-const http = require('node:http');
+const http = require("http");
+const { connect, close } = require("./src/db");
 
 function createServer() {
-  return http.createServer((request, response) => {
-    if (request.method === 'GET' && request.url === '/health') {
-      response.writeHead(200, { 'content-type': 'application/json' });
-      response.end(JSON.stringify({ status: 'ok' }));
-      return;
+  return http.createServer(async (req, res) => {
+    res.setHeader("Content-Type", "application/json");
+
+    if (req.url === "/health") {
+      res.writeHead(200);
+      return res.end(JSON.stringify({ status: "ok" }));
     }
 
-    if (request.method === 'GET' && request.url === '/') {
-      response.writeHead(200, { 'content-type': 'text/plain; charset=utf-8' });
-      response.end('Hello, world!');
-      return;
+    if (req.url === "/") {
+      res.writeHead(200);
+      return res.end(JSON.stringify({ message: "Project Vinyl API" }));
     }
 
-    response.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
-    response.end('Not found');
+    res.writeHead(404);
+    res.end(JSON.stringify({ error: "Not found" }));
   });
+}
+
+async function start(port = process.env.PORT || 3000) {
+  await connect();
+  const server = createServer();
+  await new Promise((resolve) => server.listen(port, resolve));
+  console.log(`Serveur sur le port ${port}`);
+  return server;
 }
 
 if (require.main === module) {
-  const port = Number(process.env.PORT) || 3000;
-  createServer().listen(port, () => {
-    console.log(`Server listening on port ${port}`);
-  });
+  start();
+  process.on("SIGTERM", async () => { await close(); process.exit(0); });
 }
 
-module.exports = { createServer };
+module.exports = { createServer, start, close };

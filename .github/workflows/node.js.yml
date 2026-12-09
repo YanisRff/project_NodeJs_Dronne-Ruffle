@@ -2,32 +2,131 @@ name: Node.js CI/CD
 
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}   # YanisRff/project_NodeJs_Dronne-Ruffle
+
 jobs:
-  build-test-deliver:
+  build-test:
     runs-on: ubuntu-latest
+
+    services:
+      mongo:
+        image: mongo:latest
+        ports:
+          - 27017:27017
+        env:
+          MONGO_INITDB_ROOT_USERNAME: test
+          MONGO_INITDB_ROOT_PASSWORD: test
+        options: >-
+          --health-cmd "mongosh --eval 'db.adminCommand({ ping: 1 })'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      MONGO_URL: mongodb://test:test@localhost:27017/project_vinyl?authSource=admin
+
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+
+      - name: Init test database
+        run: |
+          CID=$(docker ps -q --filter ancestor=mongo:latest)
+          docker cp initdb/. "$CID":/initdb/
+          docker exec "$CID" bash -c "mongosh -u test -p test --authenticationDatabase admin --file /initdb/01-schema.js"
+          docker exec "$CID" bash -c "mongosh -u test -p test --authenticationDatabase admin --file /initdb/02-seed.js"
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: npm
+
       - name: Install dependencies
         run: npm ci
+
       - name: Run tests
         run: npm test
-      - name: Package application
-        run: mkdir -p dist && npm pack --pack-destination dist
-      - name: Upload package artifact
-        uses: actions/upload-artifact@v4
+        env:
+          MONGO_URL: ${{ env.MONGO_URL }}
+
+  docker:
+    needs: build-test
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write          # autorise le push d'images vers ghcr.io
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
         with:
-          name: nodejs-package
-          path: dist/*.tgz
-          if-no-files-found: error
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract metadata (tags)
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=raw,value=latest
+            type=sha             # ex: sha-abc1234, utile pour un rollback
+
+      - name: Build and push image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+
+  deploy:
+    needs: docker
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - name: Deploy on VPS
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          script: |
+            set -e
+            cd ~/project-vinyl
+            docker compose pull app
+            docker compose up -d
+
+            # Réapplique les scripts initdb embarqués dans la nouvelle image
+            # (schéma mis à jour via collMod, seed seulement si vide)
+            MONGO_PWD=$(grep '^MONGO_ROOT_PASSWORD=' .env | cut -d= -f2)
+            docker compose cp app:/app/initdb /tmp/initdb
+            docker compose cp /tmp/initdb mongo:/initdb
+            docker compose exec -T mongo mongosh -u admin -p "$MONGO_PWD" \
+              --authenticationDatabase admin --file /initdb/01-schema.js
+            docker compose exec -T mongo mongosh -u admin -p "$MONGO_PWD" \
+              --authenticationDatabase admin --file /initdb/02-seed.js
+
+            docker image prune -f
+            curl -fsS http://localhost:3000/health || (docker compose logs --tail 50 app && exit 1)
