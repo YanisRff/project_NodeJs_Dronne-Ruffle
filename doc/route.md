@@ -6,14 +6,14 @@ managing drones; they are not implemented yet.
 
 ## Accounts
 
-| Method | Route | Description | Typical response |
-| --- | --- | --- | --- |
-| `GET` | `/api/users` | List users; optionally filter with query parameters, e.g. `?status=available` | `200 OK` with an array |
-| `GET` | `/api/drones/:id` | Get one drone | `200 OK`, or `404 Not Found` |
-| `POST` | `/api/drones` | Create a drone | `201 Created` with the created drone |
-| `PUT` | `/api/drones/:id` | Replace a drone | `200 OK`, or `404 Not Found` |
-| `PATCH` | `/api/drones/:id` | Update selected fields | `200 OK`, or `404 Not Found` |
-| `DELETE` | `/api/drones/:id` | Delete a drone | `204 No Content`, or `404 Not Found` |
+| Method   | Route             | Description                                                                   | Typical response                     |
+| -------- | ----------------- | ----------------------------------------------------------------------------- | ------------------------------------ |
+| `GET`    | `/api/users`      | List users; optionally filter with query parameters, e.g. `?status=available` | `200 OK` with an array               |
+| `GET`    | `/api/drones/:id` | Get one drone                                                                 | `200 OK`, or `404 Not Found`         |
+| `POST`   | `/api/drones`     | Create a drone                                                                | `201 Created` with the created drone |
+| `PUT`    | `/api/drones/:id` | Replace a drone                                                               | `200 OK`, or `404 Not Found`         |
+| `PATCH`  | `/api/drones/:id` | Update selected fields                                                        | `200 OK`, or `404 Not Found`         |
+| `DELETE` | `/api/drones/:id` | Delete a drone                                                                | `204 No Content`, or `404 Not Found` |
 
 Example drone representation:
 
