@@ -44,7 +44,7 @@ jobs:
 
       - name: Init test database
         run: |
-          CID=$(docker ps -q --filter ancestor=mongo:7)
+          CID=$(docker ps -q --filter ancestor=mongo:latest)
           docker cp initdb/. "$CID":/initdb/
           docker exec "$CID" bash -c "mongosh -u test -p test --authenticationDatabase admin --file /initdb/01-schema.js"
           docker exec "$CID" bash -c "mongosh -u test -p test --authenticationDatabase admin --file /initdb/02-seed.js"
