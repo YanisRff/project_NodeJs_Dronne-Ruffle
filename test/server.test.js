@@ -1,37 +1,37 @@
 const test = require("node:test");
 const assert = require("node:assert");
-const { createServer } = require("../index");
+const { createApp } = require("../src/app");
 
-async function startServer() {
-  const server = createServer();
-  await new Promise((resolve) => server.listen(0, resolve));   // port 0 = port éphémère libre
-  const base = `http://localhost:${server.address().port}`;
-  return { server, base };
+async function startApp() {
+  const server = createApp().listen(0);          // port éphémère libre
+  await new Promise((r) => server.once("listening", r));
+  return server;
 }
 
 test("GET / returns a welcome message", async (t) => {
-  const { server, base } = await startServer();
+  const server = await startApp();
   t.after(() => new Promise((r) => server.close(r)));
+  const base = `http://localhost:${server.address().port}`;
 
   const res = await fetch(base + "/");
-  const body = await res.json();
   assert.strictEqual(res.status, 200);
-  assert.ok(body.message);
+  assert.ok((await res.json()).message);
 });
 
 test("GET /health returns a healthy status", async (t) => {
-  const { server, base } = await startServer();
+  const server = await startApp();
   t.after(() => new Promise((r) => server.close(r)));
+  const base = `http://localhost:${server.address().port}`;
 
   const res = await fetch(base + "/health");
-  const body = await res.json();
   assert.strictEqual(res.status, 200);
-  assert.strictEqual(body.status, "ok");
+  assert.strictEqual((await res.json()).status, "ok");
 });
 
 test("unknown paths return 404", async (t) => {
-  const { server, base } = await startServer();
+  const server = await startApp();
   t.after(() => new Promise((r) => server.close(r)));
+  const base = `http://localhost:${server.address().port}`;
 
   const res = await fetch(base + "/inexistant");
   assert.strictEqual(res.status, 404);
