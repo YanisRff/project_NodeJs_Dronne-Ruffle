@@ -1,10 +1,16 @@
 const { SellSpace } = require("../models");
+const mongoose = require("mongoose");
 
 async function list() {
   return SellSpace.find();
 }
 
 async function findById(id) {
+  if (!mongoose.isValidObjectId(id)) {          // ← ligne à ajouter
+    const err = new Error("INVALID_ID");
+    err.status = 400;
+    throw err;
+  }
   const vente = await SellSpace.findById(id);
   if (!vente) {
     const err = new Error("SELLSPACE_NOT_FOUND");
