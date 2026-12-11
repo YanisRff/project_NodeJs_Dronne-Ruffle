@@ -6,7 +6,7 @@ const AccountSchema = new Schema({
   l_name:  { type: String, required: true, maxlength: 50 },
   email:   { type: String, required: true, maxlength: 100, unique: true, lowercase: true, trim: true },
   h_pwd:   { type: String, required: true, maxlength: 100, select: false },
-  library: { type: [Number], default: [] }   // ids des vinyles possédés
+  library: { type: [{ type: Schema.Types.ObjectId, ref: "RefVinylle" }], default: [] }
 }, { collection: "account" });
 
 const RefVinylleSchema = new Schema({
@@ -16,24 +16,24 @@ const RefVinylleSchema = new Schema({
 }, { collection: "ref_vinylle" });
 
 const SellSpaceSchema = new Schema({
-  vendeur_id: { type: Number, required: true },
-  vinylle_id: { type: Number, required: true },
-  etat_id:    { type: Number, required: true },
-  prix:       { type: Number, required: true, min: 0 }
+  vendeur: { type: Schema.Types.ObjectId, ref: "Account",    required: true },
+  vinylle: { type: Schema.Types.ObjectId, ref: "RefVinylle", required: true },
+  etat:    { type: String, enum: ["neuf", "tres-bon", "bon", "moyen"], required: true },
+  prix:    { type: Number, required: true, min: 0 }
 }, { collection: "sell_space" });
 
 const OffreSchema = new Schema({
-  new_prix:       { type: Number, required: true, min: 0 },
-  proposition_id: { type: Number, required: true },
-  buyeur_id:      { type: Number, required: true }
+  new_prix:     { type: Number, required: true, min: 0 },
+  proposition:  { type: Schema.Types.ObjectId, ref: "SellSpace", required: true },
+  buyeur:       { type: Schema.Types.ObjectId, ref: "Account",   required: true }
 }, { collection: "offre" });
 
 const ConversationSchema = new Schema({
-  sender_id:   { type: Number, required: true },
-  receiver_id: { type: Number, required: true },
-  content:     { type: String, required: true, maxlength: 400 },
-  offre_id:    { type: Number, default: null },
-  date_time:   { type: Date, required: true, default: Date.now }
+  sender:    { type: Schema.Types.ObjectId, ref: "Account",  required: true },
+  receiver:  { type: Schema.Types.ObjectId, ref: "Account",  required: true },
+  content:   { type: String, required: true, maxlength: 400 },
+  offre:     { type: Schema.Types.ObjectId, ref: "Offre", default: null },
+  date_time: { type: Date, required: true, default: Date.now }
 }, { collection: "conversations" });
 
 module.exports = {

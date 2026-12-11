@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert");
-const { createServer } = require("../index.js");
+const { createServer } = require("../index");
 
 async function startServer() {
   const server = createServer();

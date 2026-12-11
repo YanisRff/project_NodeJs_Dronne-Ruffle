@@ -1,36 +1,60 @@
 db = db.getSiblingDB("project_vinyl");
 
-function seedIfEmpty(name, docs) {
-  if (db[name].countDocuments({}) === 0) {
-    db[name].insertMany(docs);
-    print("Seed de " + name + " : " + docs.length + " documents insérés");
+function upsertOne(collection, filter, doc) {
+  if (db[collection].countDocuments(filter) === 0) {
+    db[collection].insertOne(doc);
+    print("Seed " + collection + " : créé " + JSON.stringify(filter));
   } else {
-    print("Seed de " + name + " : ignoré (collection non vide)");
+    print("Seed " + collection + " : existe déjà, ignoré : " + JSON.stringify(filter));
   }
 }
 
-seedIfEmpty("account", [
-  { _id: 1, f_name: "Yanis", l_name: "Rufflé", email: "yanis@test.fr", h_pwd: "hash1", library: [1, 2] },
-  { _id: 2, f_name: "Alice", l_name: "Dupont", email: "alice@test.fr", h_pwd: "hash2", library: [3] },
-  { _id: 3, f_name: "Bob",   l_name: "Martin", email: "bob@test.fr",   h_pwd: "hash3", library: [4] }
-]);
+const vinylId  = (artiste, album)  => db.ref_vinylle.findOne({ artiste, album })._id;
+const accountId = (email)         => db.account.findOne({ email })._id;
 
-seedIfEmpty("ref_vinylle", [
-  { _id: 1, artiste: "Daft Punk",   album: "Discovery",   genre: "Electro" },
-  { _id: 2, artiste: "Miles Davis", album: "Kind of Blue", genre: "Jazz" },
-  { _id: 3, artiste: "Nirvana",     album: "Nevermind",    genre: "Rock" },
-  { _id: 4, artiste: "Air",         album: "Moon Safari",  genre: "Electro" }
-]);
+[
+  { artiste: "Daft Punk",   album: "Discovery",   genre: "Electro" },
+  { artiste: "Miles Davis", album: "Kind of Blue", genre: "Jazz" },
+  { artiste: "Nirvana",     album: "Nevermind",    genre: "Rock" },
+  { artiste: "Air",         album: "Moon Safari",  genre: "Electro" }
+].forEach(v => upsertOne("ref_vinylle", { artiste: v.artiste, album: v.album }, v));
 
-seedIfEmpty("sell_space", [
-  { _id: 1, vendeur_id: 1, vinylle_id: 3, etat_id: 1, prix: 2500 },
-  { _id: 2, vendeur_id: 2, vinylle_id: 4, etat_id: 2, prix: 1800 }
-]);
+[
+  { f_name: "Yanis", l_name: "Rufflé", email: "yanis@test.fr", h_pwd: "hash1",
+    library: [vinylId("Daft Punk", "Discovery"), vinylId("Miles Davis", "Kind of Blue")] },
+  { f_name: "Alice", l_name: "Dupont", email: "alice@test.fr", h_pwd: "hash2",
+    library: [vinylId("Nirvana", "Nevermind")] },
+  { f_name: "Bob",   l_name: "Martin", email: "bob@test.fr",   h_pwd: "hash3",
+    library: [vinylId("Air", "Moon Safari")] }
+].forEach(a => upsertOne("account", { email: a.email }, a));
 
-seedIfEmpty("offre", [
-  { _id: 1, new_prix: 2000, proposition_id: 1, buyeur_id: 2 }
-]);
+[
+  { vendeur: accountId("yanis@test.fr"), vinylle: vinylId("Nirvana", "Nevermind"),
+    etat: "neuf", prix: 2500 },
+  { vendeur: accountId("alice@test.fr"), vinylle: vinylId("Air", "Moon Safari"),
+    etat: "tres-bon", prix: 1800 }
+].forEach(s => upsertOne("sell_space", { vendeur: s.vendeur, vinylle: s.vinylle }, s));
 
-seedIfEmpty("conversations", [
-  { _id: 1, sender_id: 2, receiver_id: 1, content: "Bonjour, 20€ ?", offre_id: 1, date_time: new Date() }
-]);
+const sellSpaceId = (email, artiste, album) =>
+  db.sell_space.findOne({
+    vendeur: accountId(email),
+    vinylle: vinylId(artiste, album)
+  })._id;
+
+[
+  { new_prix: 2000,
+    proposition: sellSpaceId("yanis@test.fr", "Nirvana", "Nevermind"),
+    buyeur: accountId("alice@test.fr") }
+].forEach(o => upsertOne("offre", { proposition: o.proposition, buyeur: o.buyeur }, o));
+
+const offreId = (proposition, buyeur) =>
+  db.offre.findOne({ proposition, buyeur })._id;
+
+[
+  { sender: accountId("alice@test.fr"),
+    receiver: accountId("yanis@test.fr"),
+    content: "Bonjour, 20€ ?",
+    offre: offreId(sellSpaceId("yanis@test.fr", "Nirvana", "Nevermind"), accountId("alice@test.fr")),
+    date_time: new Date() }
+].forEach(c => upsertOne("conversations",
+  { sender: c.sender, receiver: c.receiver, content: c.content }, c));

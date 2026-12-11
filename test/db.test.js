@@ -1,4 +1,4 @@
-const { connect, close } = require("../src/db");
+const { connect, close } = require("../src/config/db");
 const { Account, RefVinylle } = require("../src/models");
 const assert = require("assert");
 

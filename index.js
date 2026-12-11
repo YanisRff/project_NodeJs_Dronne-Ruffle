@@ -1,4 +1,4 @@
-const { connect, close } = require("./src/db");
+const { connect, close } = require("./src/config/db");
 const { createApp } = require("./src/app");
 
 async function start(port = process.env.PORT || 3000) {
