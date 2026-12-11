@@ -1,7 +1,7 @@
-const { sell_space } = require("../models");
+const { SellSpace } = require("../models");
 
 async function list() {
-  return sell_space.find();
+  return SellSpace.find();
 }
 
 async function findById(id) {
