@@ -7,7 +7,7 @@ function createApp() {
   app.use(require("cookie-parser")());
 
   app.use("/api/sellspaces", require("./routes/sellspaces.route"));
-  app.use("/api/accounts", require("./routes/auth.route"));
+  app.use("/api/accounts", require("./routes/account.route"));
 
   app.get("/", (req, res) => res.json({ message: "Project Vinyl API" }));
   app.get("/health", (req, res) => res.json({ status: "ok" }));
