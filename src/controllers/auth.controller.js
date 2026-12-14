@@ -29,4 +29,4 @@ async function me(req, res) {
   res.json({ user: await authService.getProfile(req.user.id) });
 }
 
-module.exports = { register, login, logout, me };
+module.exports = { register, login, logout, elevate, me };
