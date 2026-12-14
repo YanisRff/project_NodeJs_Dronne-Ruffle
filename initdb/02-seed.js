@@ -18,13 +18,15 @@ const accountId = (email)         => db.account.findOne({ email })._id;
   { artiste: "Nirvana",     album: "Nevermind",    genre: "Rock" },
   { artiste: "Air",         album: "Moon Safari",  genre: "Electro" }
 ].forEach(v => upsertOne("ref_vinylle", { artiste: v.artiste, album: v.album }, v));
-
 [
   { f_name: "Yanis", l_name: "Rufflé", email: "yanis@test.fr", h_pwd: "$2b$12$GKdbIppoAQsO7FlIhDoVhelA7BWCE0LbrOyIhRa1iDk1SgKbrNsei",
+    role: "admin",
     library: [vinylId("Daft Punk", "Discovery"), vinylId("Miles Davis", "Kind of Blue")] },
   { f_name: "Alice", l_name: "Dupont", email: "alice@test.fr", h_pwd: "$2b$12$GKdbIppoAQsO7FlIhDoVhelA7BWCE0LbrOyIhRa1iDk1SgKbrNsei",
+    role: "user",
     library: [vinylId("Nirvana", "Nevermind")] },
   { f_name: "Bob",   l_name: "Martin", email: "bob@test.fr",   h_pwd: "$2b$12$GKdbIppoAQsO7FlIhDoVhelA7BWCE0LbrOyIhRa1iDk1SgKbrNsei",
+    role: "user",
     library: [vinylId("Air", "Moon Safari")] }
 ].forEach(a => upsertOne("account", { email: a.email }, a));
 

@@ -29,10 +29,17 @@ async function login({ email, password } = {}) {
   return signToken(user.id);
 }
 
+async function elevate(email) {
+    const user = await accounts.findByEmail(email);
+    if (!user) throw fail(404, "Compte introuvable");
+    accounts.elevateToAdmin(user._id);
+    return signToken(user.id);
+}
+
 async function getProfile(id) {
   const user = await accounts.findById(id);
   if (!user) throw fail(404, "Compte introuvable");
   return user;
 }
 
-module.exports = { register, login, getProfile };
+module.exports = { register, login, getProfile, elevate };

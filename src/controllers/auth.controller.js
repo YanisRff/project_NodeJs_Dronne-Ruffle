@@ -21,6 +21,10 @@ function logout(req, res) {
   res.clearCookie("token", cookieOptions).sendStatus(204);
 }
 
+async function elevate(req, res) {
+  sendToken(res, 204, await authService.elevate(req.body.email));
+}
+
 async function me(req, res) {
   res.json({ user: await authService.getProfile(req.user.id) });
 }

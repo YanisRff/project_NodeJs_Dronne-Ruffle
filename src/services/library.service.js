@@ -1,5 +1,5 @@
 const accounts = require("../repository/account.repository");
-const vinyls = require("../repository/vinyl.repository");
+const vinyls = require("../repository/vinyls.repository");
 const sellspace = require("../repository/sellspace.repository");
 const fail = (status, message) => Object.assign(new Error(message), { status });
 

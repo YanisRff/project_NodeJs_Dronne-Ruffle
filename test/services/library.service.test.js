@@ -1,7 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert");
 const accounts = require("../../src/repository/account.repository");
-const vinyls = require("../../src/repository/vinyl.repository");
+const vinyls = require("../../src/repository/vinyls.repository");
 const sellspace = require("../../src/repository/sellspace.repository");
 const service = require("../../src/services/library.service");
 
