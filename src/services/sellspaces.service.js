@@ -5,48 +5,60 @@ async function list() {
   return SellSpace.find();
 }
 
-async function findById(id) {
-  if (!mongoose.isValidObjectId(id)) {          // ← ligne à ajouter
+async function findLike(data) {
+  const { _id } = data;
+
+  if (!mongoose.isValidObjectId(_id)) {
     const err = new Error("INVALID_ID");
     err.status = 400;
     throw err;
   }
-  const vente = await SellSpace.findById(id);
-  if (!vente) {
-    const err = new Error("SELLSPACE_NOT_FOUND");
-    err.status = 404;
-    throw err;
-  }
-  return vente;
+  
+  const sellSapces = SellSpace.find(data);
+  return sellSapces;
 }
 
 async function create(data) {
   return SellSpace.create(data);
 }
 
-async function addVinylToLibrary(accountId, vinylId) {
-  const account = await findById(accountId); // réutilise la règle "404 si absent"
-  if (account.library.includes(vinylId)) {
-    const err = new Error("VINYL_ALREADY_OWNED");
-    err.status = 409;
+async function update(data) {
+  const { _id } = data
+  if (!_id) {
+    const err = new Error("ID_MISSING");
+    err.status = 400;
     throw err;
   }
-  account.library.push(vinylId);
-  await account.save();
-  return account;
+  if (!mongoose.isValidObjectId(_id)) {
+    const err = new Error("INVALID_ID");
+    err.status = 400;
+    throw err;
+  }
+  return SellSpace.findByIdAndUpdate(_id, data);
 }
 
-async function removeVinylFromLibrary(accountId, vinylId) {
-  const account = await findById(accountId);
-  const index = account.library.indexOf(vinylId);
-  if (index === -1) {
-    const err = new Error("VINYL_NOT_OWNED");
+async function remove(id) {
+  if (!id) {
+    const err = new Error("ID_MISSING");
+    err.status = 400;
+    throw err;
+  }
+
+  if (!mongoose.isValidObjectId(id)) {
+    const err = new Error("INVALID_ID");
+    err.status = 400;
+    throw err;
+  }
+
+  const deletedVente = await SellSpace.findByIdAndDelete(id);
+
+  if (!deletedVente) {
+    const err = new Error("SELLSPACE_NOT_FOUND");
     err.status = 404;
     throw err;
   }
-  account.library.splice(index, 1);
-  await account.save();
-  return account;
+
+  return deletedVente;
 }
 
-module.exports = { list, findById, create, addVinylToLibrary, removeVinylFromLibrary };
+module.exports = { list, findLike, create, update, remove };
