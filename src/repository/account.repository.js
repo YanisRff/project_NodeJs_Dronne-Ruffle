@@ -4,4 +4,8 @@ const findByEmail = (email) => Account.findOne({ email }).select("+h_pwd");
 const findById = (id) => Account.findById(id);
 const create = (data) => Account.create(data);
 
-module.exports = { findByEmail, findById, create };
+const findLibraryById = (id) => Account.findById(id).select("library");
+const addVinyllebyId = (id, vinyl_id) => Account.findByIdAndUpdate(id, { $addToSet: { library: vinyl_id } }, { new: true }).select("library");
+const removeVinylFromLibrary = (id, vinyl_id) => Account.findByIdAndUpdate(id, { $pull: { library: vinyl_id } }, { new: true }).select("library");
+
+module.exports = { findByEmail, findById, create, findLibraryById, addVinyllebyId, removeVinylFromLibrary };
