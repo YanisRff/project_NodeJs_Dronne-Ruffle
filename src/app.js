@@ -9,7 +9,7 @@ function createApp() {
   //app.use("/api/accounts", require("./routes/accounts.routes"));
 
   app.use("/api/sellspace", require("./routes/sellspaces.routes"));
-  app.use("/api/accounts", require("./routes/auth.route"));
+  app.use("/api/accounts", require("./routes/account.route"));
 
   app.get("/", (req, res) => res.json({ message: "Project Vinyl API" }));
   app.get("/health", (req, res) => res.json({ status: "ok" }));
