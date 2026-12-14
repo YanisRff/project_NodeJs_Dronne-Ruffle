@@ -1,43 +1,29 @@
-const service = require("../services/auth.service");
+// src/controllers/auth.controller.js
+const authService = require("../services/auth.service");
 
-  export async function register(req, res, next) {
-    try {
-      const tokens = await authService.register(req.body);
-      res.status(201).json(tokens);
-    } catch (err) {
-      next(err);
-    }
-  }
+const cookieOptions = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: "strict",
+};
 
-  export async function login(req, res) {
-  const { email, password } = req.body;
-  const token = await authService.login(email, password);
-  if (!token) return res.status(401).json({ message: 'Identifiants invalides' });
+const sendToken = (res, status, token) =>
+  res.cookie("token", token, { ...cookieOptions, maxAge: 3600_000 }).sendStatus(status);
 
-  res.cookie('token', token, { httpOnly: true, secure: true, sameSite: 'strict' });
-  res.sendStatus(204);
+async function register(req, res) {
+  sendToken(res, 201, await authService.register(req.body));
 }
 
-export async function logout(req, res, next) {
-  try {
-    const result = await authService.logout(req.body.refreshToken);
-    res.json(result);
-  } catch (err) {
-    next(err);
-  }
+async function login(req, res) {
+  sendToken(res, 204, await authService.login(req.body));
 }
 
-export async function refresh(req, res, next) {
-  try {
-    const tokens = await authService.refresh(req.body.refreshToken);
-    res.json(tokens);
-  } catch (err) {
-    next(err);
-  }
+function logout(req, res) {
+  res.clearCookie("token", cookieOptions).sendStatus(204);
 }
 
-export async function me(req, res) {
-  res.json({ user: req.user });
+async function me(req, res) {
+  res.json({ user: await authService.getProfile(req.user.id) });
 }
 
-module.exports = { register, login, logout, refresh, me };
+module.exports = { register, login, logout, me };

@@ -1,14 +1,7 @@
 const { Account } = require("../models");
-const mongoose = require("mongoose");
 
-const users = [];
-const refreshTokens = new Map();
+const findByEmail = (email) => Account.findOne({ email }).select("+h_pwd");
+const findById = (id) => Account.findById(id);
+const create = (data) => Account.create(data);
 
-const userRepository = {
-  findByEmail: (email) => users.find((u) => u.email === email) || null,
-  create: (data) => {
-    const user = { id: users.length + 1, ...data };
-    users.push(user);
-    return user;
-  },
-};
+module.exports = { findByEmail, findById, create };
