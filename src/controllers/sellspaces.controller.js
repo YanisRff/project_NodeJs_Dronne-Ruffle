@@ -19,13 +19,21 @@ async function getSellSpaces(req, res) {
 }
 
 async function create(req, res) {
-  const sellspace = await service.create(req.body);
+  const data = {
+    ...req.body,
+    vendeur: req.user.id,
+  };
+
+  const sellspace = await service.create(data);
   res.status(201).json(sellspace);
 }
 
 async function update(req, res) {
-  const body = req.body;
-  const updateSellSpace = await service.update(body);
+  const data = {
+    ...req.body,
+    vendeur: req.user.id,
+  };
+  const updateSellSpace = await service.update(data);
   return res.status(200).json({
       message: "SellSpace successfully modified",
       data: updateSellSpace
@@ -36,7 +44,7 @@ async function remove(req, res) {
   try {
     const { _id } = req.body;
 
-    const deletedSellSpace = await service.remove(_id);
+    const deletedSellSpace = await service.remove(_id, req.user.id);
 
     return res.status(200).json({
       message: "SellSpace successfully deleted",

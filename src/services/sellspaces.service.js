@@ -37,27 +37,40 @@ async function update(data) {
   return SellSpace.findByIdAndUpdate(_id, data);
 }
 
-async function remove(id) {
-  if (!id) {
-    const err = new Error("ID_MISSING");
+async function remove(sells_id, user_id) {
+  if (!sells_id) {
+    const err = new Error("sells_ID_MISSING");
     err.status = 400;
     throw err;
   }
 
-  if (!mongoose.isValidObjectId(id)) {
+  if (!mongoose.isValidObjectId(sells_id)) {
     const err = new Error("INVALID_ID");
     err.status = 400;
     throw err;
   }
 
-  const deletedVente = await SellSpace.findByIdAndDelete(id);
+  if (!user_id) {
+    const err = new Error("USER_ID_MISSING");
+    err.status = 401;
+    throw err;
+  }
 
-  if (!deletedVente) {
+  const vente = await SellSpace.findById(sells_id);
+
+  if (!vente) {
     const err = new Error("SELLSPACE_NOT_FOUND");
     err.status = 404;
     throw err;
   }
 
+  if (String(vente.vendeur) !== String(user_id)) {
+    const err = new Error("FORBIDDEN");
+    err.status = 403;
+    throw err;
+  }
+
+  const deletedVente = await SellSpace.findByIdAndDelete(sells_id);
   return deletedVente;
 }
 
