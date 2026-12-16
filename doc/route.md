@@ -1,32 +1,37 @@
 # REST route examples
 
-The server currently implements `GET /` (welcome message) and `GET /health`
-(health status). The routes below are examples of a conventional REST API for
-managing drones; they are not implemented yet.
+In this documents, there is a explanation on all the route developped in this application. All route a divided in different section in the following order :
+
+- [Accounts](#Accounts)
+- [Sell Space](#Sell-Space)
 
 ## Accounts
 
-| Method   | Route             | Description                                                                   | Typical response                     |
-| -------- | ----------------- | ----------------------------------------------------------------------------- | ------------------------------------ |
-| `GET`    | `/api/users`      | List users; optionally filter with query parameters, e.g. `?status=available` | `200 OK` with an array               |
-| `GET`    | `/api/drones/:id` | Get one drone                                                                 | `200 OK`, or `404 Not Found`         |
-| `POST`   | `/api/drones`     | Create a drone                                                                | `201 Created` with the created drone |
-| `PUT`    | `/api/drones/:id` | Replace a drone                                                               | `200 OK`, or `404 Not Found`         |
-| `PATCH`  | `/api/drones/:id` | Update selected fields                                                        | `200 OK`, or `404 Not Found`         |
-| `DELETE` | `/api/drones/:id` | Delete a drone                                                                | `204 No Content`, or `404 Not Found` |
+| Method | Route | Description | Typical response |
+| --- | --- | --- | --- |
+| `GET` | `/Accounts` | get a list of all Accounts | `200 OK` with an array |
+| `GET` | `/Accounts/:id` | Get one user | `200 OK`, or `404 Not Found` |
+| `POST` | `/Accounts` | Create a user | `201 Created` with the created user |
+| `PUT` | `/Accounts/:id` | Replace a user | `200 OK`, or `404 Not Found` |
+| `PATCH` | `/Accounts/:id` | Update different field | `200 OK`, or `404 Not Found` |
+| `DELETE` | `/Accounts/:id` | Delete a user | `204 No Content`, or `404 Not Found` |
+| `GET` | `/Accounts/library/:id` | Get a list of all the vinyl from a Account; optionally filter with query parameters, e.g. `?genre=rock` | `200 OK` with an array |
+| `GET` | `/Accounts/sellSpace/:id` | Get a list of all the sellSpace from a user | `200 OK` with an array |
 
-Example drone representation:
+Example user representation:
 
 ```json
 {
-  "id": "drone-42",
-  "model": "Falcon",
-  "status": "available",
-  "batteryLevel": 95
+  "id": 1,
+  "f_name": "Francis",
+  "l_name": "Cabrel",
+  "email": "Fcabrel@gmail.com",
+  "h_pwd": "hashed_pwd",
+  "library_id" : 1
 }
 ```
 
-Create a drone with `POST /api/drones`:
+Create a user with `POST /api/users`:
 
 ```http
 Content-Type: application/json
@@ -54,3 +59,14 @@ Content-Type: application/json
 Use nouns for resource paths and HTTP methods for actions. Return
 `400 Bad Request` for invalid input, `404 Not Found` when a drone does not
 exist, and `500 Internal Server Error` for unexpected server errors.
+
+## Sell-Space
+
+| Method | Route | Description | Typical response |
+| --- | --- | --- | --- |
+| `GET` | `/SellSpace` | get a list of all SellSpace; optionally filter with query parameters, e.g. `?genre=rock` | `200 OK` with an array |
+| `GET` | `/SellSpace/:id` | Get one SellSpace | `200 OK`, or `404 Not Found` |
+| `POST` | `/SellSpace` | Create a SellSpace | `201 Created` with the created user |
+| `PUT` | `/SellSpace/:id` | Replace a SellSpace | `200 OK`, or `404 Not Found` |
+| `PATCH` | `/SellSpace/:id` | Update different field | `200 OK`, or `404 Not Found` |
+| `DELETE` | `/SellSpace/:id` | Delete a SellSpace | `204 No Content`, or `404 Not Found` |

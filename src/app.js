@@ -6,9 +6,7 @@ function createApp() {
   app.use(express.json());
   app.use(require("cookie-parser")());
 
-  //app.use("/api/accounts", require("./routes/accounts.routes"));
-
-  app.use("/api/sellspace", require("./routes/sellspaces.routes"));
+  app.use("/api/sellspaces", require("./routes/sellspaces.route"));
   app.use("/api/accounts", require("./routes/account.route"));
   app.use("/api/vinyls", require("./routes/vinyls.route"));
 
