@@ -22,7 +22,8 @@ function logout(req, res) {
 }
 
 async function elevate(req, res) {
-  sendToken(res, 204, await authService.elevate(req.body.email));
+  await authService.elevate(req.body.email);
+  res.sendStatus(204);
 }
 
 async function me(req, res) {

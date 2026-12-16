@@ -67,7 +67,7 @@ test("removeFromLibrary renvoie une erreur 404 si le compte est introuvable", as
 });
 
 test("addAndCreateToLibrary crée le vinyle s'il n'existe pas encore", async (t) => {
-  t.mock.method(vinyls, "findVinylByDetails", async () => null);
+  t.mock.method(vinyls, "findVinylsByGenreAndArtisteAndAlbum", async () => null);
   const createVinyl = t.mock.method(vinyls, "createVinyl", async () => ({ _id: "nouveau" }));
   t.mock.method(vinyls, "vinylExist", async () => true);
   const add = t.mock.method(accounts, "addVinyllebyId", async () => bibliotheque);
@@ -80,7 +80,7 @@ test("addAndCreateToLibrary crée le vinyle s'il n'existe pas encore", async (t)
 });
 
 test("addAndCreateToLibrary réutilise le vinyle s'il existe déjà", async (t) => {
-  t.mock.method(vinyls, "findVinylByDetails", async () => ({ _id: vinyl_id }));
+  t.mock.method(vinyls, "findVinylsByGenreAndArtisteAndAlbum", async () => ({ _id: vinyl_id }));
   const createVinyl = t.mock.method(vinyls, "createVinyl", async () => ({ _id: "nouveau" }));
   t.mock.method(vinyls, "vinylExist", async () => true);
   const add = t.mock.method(accounts, "addVinyllebyId", async () => bibliotheque);

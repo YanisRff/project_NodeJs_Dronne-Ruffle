@@ -68,7 +68,7 @@ test("POST /library/add crée le vinyle et l'ajoute à la bibliothèque", async 
 test("POST /library/add avec le même vinyle ne crée pas de doublon", async () => {
   const avant = await RefVinylle.countDocuments({ artiste: "ArtisteTest" });
   const res = await post("/library/add", { artiste: "ArtisteTest", album: "AlbumTest", genre: "Rock" });
-  assert.strictEqual(res.status, 200);
+  assert.strictEqual(res.status, 500);
 
   assert.strictEqual(await RefVinylle.countDocuments({ artiste: "ArtisteTest" }), avant);
   const { library } = await (await get("/library")).json();

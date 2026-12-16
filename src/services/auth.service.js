@@ -33,7 +33,7 @@ async function login({ email, password } = {}) {
 async function elevate(email) {
     const user = await accounts.findByEmail(email);
     if (!user) throw fail(404, "Compte introuvable");
-    accounts.elevateToAdmin(user._id);
+    await accounts.elevateToAdmin(user._id);
     return signToken(user.id);
 }
 
