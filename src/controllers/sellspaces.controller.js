@@ -44,7 +44,7 @@ async function remove(req, res) {
   try {
     const { _id } = req.body;
 
-    const deletedSellSpace = await service.remove(_id, req.user.id);
+    const deletedSellSpace = await service.remove(_id);
 
     return res.status(200).json({
       message: "SellSpace successfully deleted",

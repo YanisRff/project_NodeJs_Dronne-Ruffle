@@ -6,16 +6,24 @@ async function list() {
 }
 
 async function findLike(data) {
-  const { _id } = data;
+  const { _id, price_min, price_max, ...rest } = data;
 
-  if (!mongoose.isValidObjectId(_id)) {
+  if (_id && !mongoose.isValidObjectId(_id)) {
     const err = new Error("INVALID_ID");
     err.status = 400;
     throw err;
   }
-  
-  const sellSapces = SellSpace.find(data);
-  return sellSapces;
+
+  const query = SellSpace.find(rest);
+
+  if (price_min) {
+    query.where("prix").gte(Number(price_min));
+  }
+  if (price_max) {
+    query.where("prix").lte(Number(price_max));
+  }
+
+  return await query;
 }
 
 async function create(data) {
@@ -37,7 +45,7 @@ async function update(data) {
   return SellSpace.findByIdAndUpdate(_id, data);
 }
 
-async function remove(sells_id, user_id) {
+async function remove(sells_id) {
   if (!sells_id) {
     const err = new Error("sells_ID_MISSING");
     err.status = 400;
@@ -50,23 +58,11 @@ async function remove(sells_id, user_id) {
     throw err;
   }
 
-  if (!user_id) {
-    const err = new Error("USER_ID_MISSING");
-    err.status = 401;
-    throw err;
-  }
-
   const vente = await SellSpace.findById(sells_id);
 
   if (!vente) {
     const err = new Error("SELLSPACE_NOT_FOUND");
     err.status = 404;
-    throw err;
-  }
-
-  if (String(vente.vendeur) !== String(user_id)) {
-    const err = new Error("FORBIDDEN");
-    err.status = 403;
     throw err;
   }
 
