@@ -6,7 +6,8 @@ const AccountSchema = new Schema({
   l_name:  { type: String, required: true, maxlength: 50 },
   email:   { type: String, required: true, maxlength: 100, unique: true, lowercase: true, trim: true },
   h_pwd:   { type: String, required: true, maxlength: 100, select: false },
-  library: { type: [{ type: Schema.Types.ObjectId, ref: "RefVinylle" }], default: [] }
+  library: { type: [{ type: Schema.Types.ObjectId, ref: "RefVinylle" }], default: [] },
+  role:    { type: String, enum: ["user", "admin"], default: "user" }
 }, { collection: "account" });
 
 const RefVinylleSchema = new Schema({

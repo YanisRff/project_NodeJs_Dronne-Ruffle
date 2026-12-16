@@ -1,5 +1,5 @@
 const accounts = require("../repository/account.repository");
-const vinyls = require("../repository/vinyl.repository");
+const vinyls = require("../repository/vinyls.repository");
 const sellspace = require("../repository/sellspace.repository");
 const fail = (status, message) => Object.assign(new Error(message), { status });
 
@@ -10,7 +10,7 @@ async function getLibrary(id) {
 }
 
 async function addAndCreateToLibrary(id, { artiste, album, genre } = {}) {
-    const vinyl = await vinyls.findVinylByDetails(artiste, album, genre);
+    const vinyl = await vinyls.findVinylsByGenreAndArtisteAndAlbum(artiste, album, genre);
     let new_vinyl;
     if (!vinyl) new_vinyl = await vinyls.createVinyl({ artiste, album, genre });
     return await addToLibrary(id, { vinyl_id: vinyl ? vinyl._id : new_vinyl._id });

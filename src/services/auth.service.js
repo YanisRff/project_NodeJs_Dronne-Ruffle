@@ -11,7 +11,8 @@ async function register({ f_name, l_name, email, password } = {}) {
 
   try {
     const h_pwd = await bcrypt.hash(password, 12);
-    const user = await accounts.create({ f_name, l_name, email, h_pwd });
+    const role = "user";
+    const user = await accounts.create({ f_name, l_name, email, h_pwd, role });
     return signToken(user.id);
   } catch (err) {
     if (err.code === 11000) throw fail(409, "Email déjà utilisé");
@@ -29,10 +30,17 @@ async function login({ email, password } = {}) {
   return signToken(user.id);
 }
 
+async function elevate(email) {
+    const user = await accounts.findByEmail(email);
+    if (!user) throw fail(404, "Compte introuvable");
+    await accounts.elevateToAdmin(user._id);
+    return signToken(user.id);
+}
+
 async function getProfile(id) {
   const user = await accounts.findById(id);
   if (!user) throw fail(404, "Compte introuvable");
   return user;
 }
 
-module.exports = { register, login, getProfile };
+module.exports = { register, login, getProfile, elevate };

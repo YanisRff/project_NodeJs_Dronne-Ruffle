@@ -18,7 +18,8 @@ ensureCollection("account", { $jsonSchema: {
     l_name:  { bsonType: "string", maxLength: 50 },
     email:   { bsonType: "string", maxLength: 100 },
     h_pwd:   { bsonType: "string", maxLength: 100 },
-    library: { bsonType: "array", items: { bsonType: "objectId" } }
+    library: { bsonType: "array", items: { bsonType: "objectId" } },
+    role:    { bsonType: "string", enum: ["user", "admin"] }
   }
 }}, [{ key: { email: 1 }, unique: true }]);
 
