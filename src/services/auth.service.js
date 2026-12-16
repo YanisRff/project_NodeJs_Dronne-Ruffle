@@ -11,7 +11,8 @@ async function register({ f_name, l_name, email, password } = {}) {
 
   try {
     const h_pwd = await bcrypt.hash(password, 12);
-    const user = await accounts.create({ f_name, l_name, email, h_pwd });
+    const role = "user";
+    const user = await accounts.create({ f_name, l_name, email, h_pwd, role });
     return signToken(user.id);
   } catch (err) {
     if (err.code === 11000) throw fail(409, "Email déjà utilisé");

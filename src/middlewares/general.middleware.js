@@ -6,18 +6,18 @@ async function requireAdminAuth(req, res, next) {
       return res.status(401).json({ error: "Non authentifié" });
     }
 
-    const identification = await account.getProfile(req.user.id);
-    if (!identification?.user) {
-      return res.status(401).json({ error: "Compte introuvable" });
-    }
+    const profile = await account.getProfile(req.user.id);
 
-    if (identification.user.role !== "admin") {
+    if (profile.role !== "admin") {
       return res.status(403).json({ error: "Accès refusé : administrateur requis" });
     }
 
     next();
   } catch (error) {
-    res.status(500).json({ error: "Erreur serveur : " + error.message });
+    if (error.status === 404) {
+      return res.status(401).json({ error: "Compte introuvable" });
+    }
+    res.status(500).json({ error: "Erreur serveur" });
   }
 }
 
