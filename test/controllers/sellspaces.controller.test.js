@@ -84,18 +84,16 @@ test("create appelle service.create avec vendeur et renvoie 201", async (t) => {
   assert.deepStrictEqual(res.body, created);
 });
 
-test("update appelle service.update avec vendeur et renvoie 200 avec message et data", async (t) => {
+test("update appelle service.update avec req.body et renvoie 200 avec message et data", async (t) => {
   const payload = { _id: "10", prix: 2500 };
-  const userId = "user-123";
-  const expectedData = { ...payload, vendeur: userId };
-  const updated = { ...expectedData, etat: "bon" };
+  const updated = { _id: "10", prix: 2500, etat: "bon" };
 
   t.mock.method(service, "update", async (body) => {
-    assert.deepStrictEqual(body, expectedData);
+    assert.deepStrictEqual(body, payload);
     return updated;
   });
 
-  const req = { body: payload, user: { id: userId } };
+  const req = { body: payload };
   const res = createMockRes();
   await controller.update(req, res);
 
@@ -106,21 +104,20 @@ test("update appelle service.update avec vendeur et renvoie 200 avec message et 
   });
 });
 
-test("remove appelle service.remove(req.body._id, req.user.id) et renvoie 200", async (t) => {
+test("remove appelle service.remove(req.body._id) et renvoie 200", async (t) => {
   const deleted = { _id: "10", prix: 2500 };
-  const userId = "user-123";
   let receivedArgs = null;
 
-  t.mock.method(service, "remove", async (id, uid) => {
-    receivedArgs = { id, uid };
+  t.mock.method(service, "remove", async (id) => {
+    receivedArgs = { id };
     return deleted;
   });
 
-  const req = { body: { _id: "10" }, user: { id: userId } };
+  const req = { body: { _id: "10" } };
   const res = createMockRes();
   await controller.remove(req, res);
 
-  assert.deepStrictEqual(receivedArgs, { id: "10", uid: userId });
+  assert.deepStrictEqual(receivedArgs, { id: "10" });
   assert.strictEqual(res.statusCode, 200);
   assert.deepStrictEqual(res.body, {
     message: "SellSpace successfully deleted",
@@ -136,7 +133,7 @@ test("remove renvoie le status et le message d'erreur levé par le service", asy
     throw err;
   });
 
-  const req = { body: { _id: "999" }, user: { id: "user-123" } };
+  const req = { body: { _id: "999" } };
   const res = createMockRes();
   await controller.remove(req, res);
 

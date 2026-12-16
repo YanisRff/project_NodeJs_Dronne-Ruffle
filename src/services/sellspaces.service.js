@@ -12,9 +12,14 @@ async function findLike(data) {
     const err = new Error("INVALID_ID");
     err.status = 400;
     throw err;
+  } 
+
+  const filter = { ...rest };
+  if (_id) {
+    filter._id = _id;
   }
 
-  const query = SellSpace.find(rest);
+  const query = SellSpace.find(filter); 
 
   if (price_min) {
     query.where("prix").gte(Number(price_min));
@@ -31,7 +36,8 @@ async function create(data) {
 }
 
 async function update(data) {
-  const { _id } = data
+  const { _id } = data;
+
   if (!_id) {
     const err = new Error("ID_MISSING");
     err.status = 400;
@@ -42,7 +48,8 @@ async function update(data) {
     err.status = 400;
     throw err;
   }
-  return SellSpace.findByIdAndUpdate(_id, data);
+
+  return SellSpace.findByIdAndUpdate(_id, data, { new: true });
 }
 
 async function remove(sells_id) {
@@ -66,8 +73,7 @@ async function remove(sells_id) {
     throw err;
   }
 
-  const deletedVente = await SellSpace.findByIdAndDelete(sells_id);
-  return deletedVente;
+  return SellSpace.findByIdAndDelete(sells_id);
 }
 
 module.exports = { list, findLike, create, update, remove };
