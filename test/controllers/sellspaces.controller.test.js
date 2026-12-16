@@ -65,16 +65,18 @@ test("getSellSpaces avec critères renvoie 404 si aucun résultat", async (t) =>
   assert.deepStrictEqual(res.body, { error: "Not found" });
 });
 
-test("create appelle service.create et renvoie 201", async (t) => {
+test("create appelle service.create avec vendeur et renvoie 201", async (t) => {
   const payload = { prix: 2200, etat: "bon" };
-  const created = { _id: "10", ...payload };
+  const userId = "user-123";
+  const expectedData = { ...payload, vendeur: userId };
+  const created = { _id: "10", ...expectedData };
 
   t.mock.method(service, "create", async (body) => {
-    assert.deepStrictEqual(body, payload);
+    assert.deepStrictEqual(body, expectedData);
     return created;
   });
 
-  const req = { body: payload };
+  const req = { body: payload, user: { id: userId } };
   const res = createMockRes();
   await controller.create(req, res);
 
@@ -82,16 +84,18 @@ test("create appelle service.create et renvoie 201", async (t) => {
   assert.deepStrictEqual(res.body, created);
 });
 
-test("update appelle service.update et renvoie 200 avec message et data", async (t) => {
+test("update appelle service.update avec vendeur et renvoie 200 avec message et data", async (t) => {
   const payload = { _id: "10", prix: 2500 };
-  const updated = { _id: "10", prix: 2500, etat: "bon" };
+  const userId = "user-123";
+  const expectedData = { ...payload, vendeur: userId };
+  const updated = { ...expectedData, etat: "bon" };
 
   t.mock.method(service, "update", async (body) => {
-    assert.deepStrictEqual(body, payload);
+    assert.deepStrictEqual(body, expectedData);
     return updated;
   });
 
-  const req = { body: payload };
+  const req = { body: payload, user: { id: userId } };
   const res = createMockRes();
   await controller.update(req, res);
 
@@ -102,20 +106,21 @@ test("update appelle service.update et renvoie 200 avec message et data", async 
   });
 });
 
-test("remove appelle service.remove(req.body._id) et renvoie 200", async (t) => {
+test("remove appelle service.remove(req.body._id, req.user.id) et renvoie 200", async (t) => {
   const deleted = { _id: "10", prix: 2500 };
-  let receivedId = null;
+  const userId = "user-123";
+  let receivedArgs = null;
 
-  t.mock.method(service, "remove", async (id) => {
-    receivedId = id;
+  t.mock.method(service, "remove", async (id, uid) => {
+    receivedArgs = { id, uid };
     return deleted;
   });
 
-  const req = { body: { _id: "10" } };
+  const req = { body: { _id: "10" }, user: { id: userId } };
   const res = createMockRes();
   await controller.remove(req, res);
 
-  assert.strictEqual(receivedId, "10");
+  assert.deepStrictEqual(receivedArgs, { id: "10", uid: userId });
   assert.strictEqual(res.statusCode, 200);
   assert.deepStrictEqual(res.body, {
     message: "SellSpace successfully deleted",
@@ -131,7 +136,7 @@ test("remove renvoie le status et le message d'erreur levé par le service", asy
     throw err;
   });
 
-  const req = { body: { _id: "999" } };
+  const req = { body: { _id: "999" }, user: { id: "user-123" } };
   const res = createMockRes();
   await controller.remove(req, res);
 

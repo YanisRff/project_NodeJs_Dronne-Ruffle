@@ -86,39 +86,64 @@ test("service.update appelle SellSpace.findByIdAndUpdate(_id, data)", async (t) 
   assert.deepStrictEqual(result, updatedDoc);
 });
 
-test("service.remove lève ID_MISSING (400) si id est absent", async () => {
+test("service.remove lève sells_ID_MISSING (400) si sells_id est absent", async () => {
   await assert.rejects(
-    () => service.remove(undefined),
-    (err) => err.message === "ID_MISSING" && err.status === 400
+    () => service.remove(undefined, "user-1"),
+    (err) => err.message === "sells_ID_MISSING" && err.status === 400
   );
 });
 
-test("service.remove lève INVALID_ID (400) si id est mal formé", async (t) => {
+test("service.remove lève INVALID_ID (400) si sells_id est mal formé", async (t) => {
   t.mock.method(mongoose, "isValidObjectId", () => false);
 
   await assert.rejects(
-    () => service.remove("invalid"),
+    () => service.remove("invalid", "user-1"),
     (err) => err.message === "INVALID_ID" && err.status === 400
   );
 });
 
-test("service.remove lève SELLSPACE_NOT_FOUND (404) si aucun document supprimé", async (t) => {
+test("service.remove lève USER_ID_MISSING (401) si user_id est absent", async (t) => {
   t.mock.method(mongoose, "isValidObjectId", () => true);
-  t.mock.method(SellSpace, "findByIdAndDelete", async () => null);
 
   await assert.rejects(
-    () => service.remove("507f1f77bcf86cd799439011"),
+    () => service.remove("507f1f77bcf86cd799439011", undefined),
+    (err) => err.message === "USER_ID_MISSING" && err.status === 401
+  );
+});
+
+test("service.remove lève SELLSPACE_NOT_FOUND (404) si aucun document trouvé", async (t) => {
+  t.mock.method(mongoose, "isValidObjectId", () => true);
+  t.mock.method(SellSpace, "findById", async () => null);
+
+  await assert.rejects(
+    () => service.remove("507f1f77bcf86cd799439011", "user-1"),
     (err) => err.message === "SELLSPACE_NOT_FOUND" && err.status === 404
   );
 });
 
-test("service.remove retourne le document supprimé si trouvé", async (t) => {
+test("service.remove lève FORBIDDEN (403) si user_id n'est pas le vendeur", async (t) => {
   const id = "507f1f77bcf86cd799439011";
-  const deletedDoc = { _id: id, prix: 900 };
+  t.mock.method(mongoose, "isValidObjectId", () => true);
+  t.mock.method(SellSpace, "findById", async () => ({
+    _id: id,
+    vendeur: "autre-user",
+  }));
+
+  await assert.rejects(
+    () => service.remove(id, "user-1"),
+    (err) => err.message === "FORBIDDEN" && err.status === 403
+  );
+});
+
+test("service.remove retourne le document supprimé si trouvé et autorisé", async (t) => {
+  const id = "507f1f77bcf86cd799439011";
+  const userId = "user-1";
+  const existingDoc = { _id: id, vendeur: userId, prix: 900 };
 
   t.mock.method(mongoose, "isValidObjectId", () => true);
-  t.mock.method(SellSpace, "findByIdAndDelete", async () => deletedDoc);
+  t.mock.method(SellSpace, "findById", async () => existingDoc);
+  t.mock.method(SellSpace, "findByIdAndDelete", async () => existingDoc);
 
-  const result = await service.remove(id);
-  assert.deepStrictEqual(result, deletedDoc);
+  const result = await service.remove(id, userId);
+  assert.deepStrictEqual(result, existingDoc);
 });
