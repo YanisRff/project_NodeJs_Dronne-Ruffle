@@ -16,4 +16,6 @@ router.get("/library", requireAuth, libraryController.getLibrary);
 router.post("/library/add" , requireAuth, libraryController.addToLibrary);
 router.post("/library/remove", requireAuth, libraryController.removeFromLibrary);
 router.post("/library/sell", requireAuth, libraryController.sellFromLibrary);
+
+router.get("/:id", requireAuth, authController.getAccountById);
 module.exports = router;
