@@ -1,0 +1,3 @@
+[submodule "collection-nodejs"]
+	path = collection-nodejs
+	url = git@github.com:YanisRff/collection-nodejs.git
