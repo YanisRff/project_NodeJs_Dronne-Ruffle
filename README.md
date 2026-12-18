@@ -257,6 +257,54 @@ dans `initdb/01-schema.js`) :
 | `offre` | `new_prix` ≥ 0, `proposition` (ref `sell_space`), `buyeur` (ref `account`) |
 | `conversations` | `sender`, `receiver`, `content` (max 400), `offre` (nullable), `date_time` |
 
+
+```mermaid
+erDiagram
+    ACCOUNT ||--o{ SELL_SPACE : "vendeur"
+    ACCOUNT ||--o{ OFFRE : "buyeur"
+    ACCOUNT ||--o{ CONVERSATIONS : "sender"
+    ACCOUNT ||--o{ CONVERSATIONS : "receiver"
+    REF_VINYLLLE ||--o{ SELL_SPACE : "vinylle"
+    SELL_SPACE ||--o{ OFFRE : "proposition"
+    OFFRE |o--o| CONVERSATIONS : "offre"
+
+    ACCOUNT {
+        objectId _id PK
+        string f_name "max 50, requis"
+        string l_name "max 50, requis"
+        string email "max 100, requis, unique"
+        string h_pwd "max 100, requis"
+        array library "objectIds (ref vinyles)"
+        string role "user | admin"
+    }
+    REF_VINYLLLE {
+        objectId _id PK
+        string artiste "max 50, requis"
+        string album "max 100, requis"
+        string genre "Rock|Jazz|Electro|Rap|Classique|Pop, requis"
+    }
+    SELL_SPACE {
+        objectId _id PK
+        objectId vendeur FK "requi"
+        objectId vinylle FK "requi"
+        string etat "neuf|tres-bon|bon|moyen, requis"
+        number prix "int/long >= 0, requis"
+    }
+    OFFRE {
+        objectId _id PK
+        number new_prix "int/long >= 0, requis"
+        objectId proposition FK "requi"
+        objectId buyeur FK "requi"
+    }
+    CONVERSATIONS {
+        objectId _id PK
+        objectId sender FK "requi"
+        objectId receiver FK "requi"
+        string content "max 400, requis"
+        objectId offre FK "nullable"
+        date date_time "requi"
+    }
+```
 ## Tests
 
 ```sh
