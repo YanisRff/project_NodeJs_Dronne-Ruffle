@@ -16,6 +16,8 @@ function createApp() {
   app.get("/chat", (req, res) => res.render("chat"));
   app.use("/api/messages", require("./routes/messages.route"));
 
+  app.use("/api/offres", require("./routes/offres.route"));
+
   app.get("/", (req, res) => res.json({ message: "Project Vinyl API" }));
   app.get("/health", (req, res) => res.json({ status: "ok" }));
 

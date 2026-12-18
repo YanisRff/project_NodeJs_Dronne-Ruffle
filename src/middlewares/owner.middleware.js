@@ -1,6 +1,6 @@
 const account = require("../services/auth.service");
 const mongoose = require('mongoose');
-
+const { Offre, SellSpace } = require('../models');
 const checkOwnership = (Model, ownerField = "userId") => {
   return async (req, res, next) => {
     try {
@@ -32,5 +32,31 @@ const checkOwnership = (Model, ownerField = "userId") => {
   };
 };
 
+async function checkOwnershipProposition(req, res, next) {
+  try {
+    const { id } = req.body;
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({ message: 'ID de proposition invalide' });
+    }
 
-module.exports = { checkOwnership };
+    const offre = await Offre.findById(id);
+    if (!offre) {
+      return res.status(403).json({ error: "Accès refusé : vous n'êtes pas le propriétaire de cette offre" });
+    }
+
+    const proposition = await SellSpace.findById(offre.proposition);
+    if (!proposition) {
+      return res.status(403).json({ error: "Accès refusé : cette offre n'a pas de proposition" });
+    }
+
+    if (!proposition.vendeur.equals(req.user.id)) {
+      return res.status(403).json({ error: "Accès refusé : vous n'êtes pas le vendeur de cette offre" });
+    }
+
+    next();
+  } catch (error) {
+    next(error);
+  }
+}
+
+module.exports = { checkOwnership, checkOwnershipProposition };
