@@ -3,10 +3,26 @@ let currentReceiver = null;
 
 const el = (id) => document.getElementById(id);
 
-function addMessage(msg) {
+async function addMessage(msg) {
   const li = document.createElement("li");
-  li.textContent = `${msg.sender}: ${msg.content}`;
+  const userName = await getUserNameById(msg.sender);
+  
+  li.textContent = `${userName}: ${msg.content}`;
   el("messages").appendChild(li);
+}
+
+async function getUserNameById(Id) {
+  try {
+    const res = await fetch(`/api/accounts/${Id}`);
+    if (!res.ok) return "Utilisateur inconnu";
+    
+    const data = await res.json(); 
+    
+    return data.user.f_name || "Le maxitest";
+  } catch (error) {
+    console.error("Erreur lors de la récupération du nom:", error);
+    return "Erreur";
+  }
 }
 
 async function loadHistory() {
