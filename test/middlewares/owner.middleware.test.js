@@ -152,3 +152,90 @@ function reqOrEmpty() {
 function resDummy() {
   return {};
 }
+
+const { Offre, SellSpace } = require("../../src/models");
+
+function createMiddlewareMocks() {
+  const ctx = {
+    req: { body: {}, user: { id: "507f1f77bcf86cd799439011" } },
+    res: {
+      statusCode: null,
+      body: null,
+      status(code) { this.statusCode = code; return this; },
+      json(payload) { this.body = payload; return this; },
+    },
+    nextCalled: false,
+  };
+  ctx.next = () => { ctx.nextCalled = true; };
+  return ctx;
+}
+
+test("checkOwnershipProposition renvoie 400 si req.body.id est invalide", async (t) => {
+  t.mock.method(mongoose, "isValidObjectId", () => false);
+  const { checkOwnershipProposition } = require("../../src/middlewares/owner.middleware");
+  const ctx = createMiddlewareMocks();
+  ctx.req.body = { id: "pas-un-objectid" };
+
+  await checkOwnershipProposition(ctx.req, ctx.res, ctx.next);
+
+  assert.strictEqual(ctx.res.statusCode, 400);
+  assert.strictEqual(ctx.nextCalled, false);
+});
+
+test("checkOwnershipProposition renvoie 403 si l'offre est introuvable", async (t) => {
+  t.mock.method(mongoose, "isValidObjectId", () => true);
+  t.mock.method(Offre, "findById", async () => null);
+  const { checkOwnershipProposition } = require("../../src/middlewares/owner.middleware");
+  const ctx = createMiddlewareMocks();
+  ctx.req.body = { id: "507f1f77bcf86cd799439019" };
+
+  await checkOwnershipProposition(ctx.req, ctx.res, ctx.next);
+
+  assert.strictEqual(ctx.res.statusCode, 403);
+  assert.strictEqual(ctx.nextCalled, false);
+});
+
+test("checkOwnershipProposition renvoie 403 si la proposition est introuvable", async (t) => {
+  t.mock.method(mongoose, "isValidObjectId", () => true);
+  t.mock.method(Offre, "findById", async () => ({ proposition: "507f1f77bcf86cd799439013" }));
+  t.mock.method(SellSpace, "findById", async () => null);
+  const { checkOwnershipProposition } = require("../../src/middlewares/owner.middleware");
+  const ctx = createMiddlewareMocks();
+
+  await checkOwnershipProposition(ctx.req, ctx.res, ctx.next);
+
+  assert.strictEqual(ctx.res.statusCode, 403);
+  assert.strictEqual(ctx.nextCalled, false);
+});
+
+test("checkOwnershipProposition renvoie 403 si l'utilisateur n'est pas le vendeur", async (t) => {
+  t.mock.method(mongoose, "isValidObjectId", () => true);
+  t.mock.method(Offre, "findById", async () => ({ proposition: "507f1f77bcf86cd799439013" }));
+  t.mock.method(SellSpace, "findById", async () => ({
+    vendeur: { equals: (id) => id === "autre-user" },
+  }));
+  const { checkOwnershipProposition } = require("../../src/middlewares/owner.middleware");
+  const ctx = createMiddlewareMocks();
+
+  await checkOwnershipProposition(ctx.req, ctx.res, ctx.next);
+
+  assert.strictEqual(ctx.res.statusCode, 403);
+  assert.strictEqual(ctx.nextCalled, false);
+});
+
+test("checkOwnershipProposition appelle next() si l'utilisateur est le vendeur", async (t) => {
+  const userId = "507f1f77bcf86cd799439011";
+  t.mock.method(mongoose, "isValidObjectId", () => true);
+  t.mock.method(Offre, "findById", async () => ({ proposition: "507f1f77bcf86cd799439013" }));
+  t.mock.method(SellSpace, "findById", async () => ({
+    vendeur: { equals: (id) => id === userId },
+  }));
+  const { checkOwnershipProposition } = require("../../src/middlewares/owner.middleware");
+  const ctx = createMiddlewareMocks();
+  ctx.req.body = { id: "507f1f77bcf86cd799439019" };
+
+  await checkOwnershipProposition(ctx.req, ctx.res, ctx.next);
+
+  assert.strictEqual(ctx.res.statusCode, null);
+  assert.strictEqual(ctx.nextCalled, true);
+});
