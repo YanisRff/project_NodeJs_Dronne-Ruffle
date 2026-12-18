@@ -1,0 +1,23 @@
+doctype html
+html
+  head
+    title Chat
+    script(src="/socket.io/socket.io.js")
+  body
+    h1 Messagerie
+    form#login
+      input#email(placeholder="email")
+      input#password(type="password", placeholder="mot de passe")
+      button(type="submit") Connexion
+    div#chat(style="display:none")
+      input#receiver(placeholder="ID du destinataire")
+      button#load(type="button") Charger
+      input#content(placeholder="message")
+      button#send Envoyer
+      hr
+      select#proposition
+        option(value="") -- choisir une annonce --
+      input#newprix(type="number", placeholder="Ton offre (EUR)", min="0")
+      button#offre(type="button") Faire une offre
+      ul#messages
+    script(src="/chat.js")

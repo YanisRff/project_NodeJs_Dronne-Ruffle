@@ -10,6 +10,12 @@ function createApp() {
   app.use("/api/accounts", require("./routes/account.route"));
   app.use("/api/vinyls", require("./routes/vinyls.route"));
 
+  app.set("view engine", "pug");
+  app.set("views", require("path").join(__dirname, "..", "views"));
+  app.use(express.static(require("path").join(__dirname, "..", "public")));
+  app.get("/chat", (req, res) => res.render("chat"));
+  app.use("/api/messages", require("./routes/messages.route"));
+
   app.get("/", (req, res) => res.json({ message: "Project Vinyl API" }));
   app.get("/health", (req, res) => res.json({ status: "ok" }));
 
